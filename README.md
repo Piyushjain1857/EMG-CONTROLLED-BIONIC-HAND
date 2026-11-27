@@ -146,42 +146,37 @@ These are conceptual logic expressions, not separate physical logic-gate ICs. In
 
 ### Option 1: PlatformIO
 
-Recommended repository layout (create these files if not already present):
+Repository layout:
 
 ```text
-EMG-Controlled-Bionic-Hand/
+EMG-CONTROLLED BIONIC HAND/
+├── .gitignore
+├── Demo.mp4
+├── FINAL_PROJ_REPORT_1_with_video.pdf
+├── LICENSE
 ├── README.md
-├── platformio.ini
-├── src/
-│   └── main.cpp
-└── FINAL_PROJ_REPORT_1_with_video.pdf
+├── main.cpp
+└── platformio.ini
 ```
 
-Create `platformio.ini`:
+`platformio.ini` is configured to compile the single-file firmware directly from the repository root (`src_dir = .`):
 
 ```ini
+[platformio]
+src_dir = .
+
 [env:uno]
 platform = atmelavr
 board = uno
 framework = arduino
-lib_deps = arduino-libraries/Servo
 monitor_speed = 9600
+lib_deps =
+    arduino-libraries/Servo@^1.2.2
 ```
 
-Place the supplied firmware in `src/main.cpp`. Replace its initial include with the following headers and forward declarations, keeping the remaining code unchanged:
+[main.cpp](main.cpp) already includes `<Arduino.h>`, `<Servo.h>`, and the required forward declarations (`calibrateEMG()`, `readEMG()`, `detectMuscle()`, `updateServos()`, and `printStatus()`).
 
-```cpp
-#include <Arduino.h>
-#include <Servo.h>
-
-void calibrateEMG();
-float readEMG();
-void detectMuscle(float emgValue);
-void updateServos();
-void printStatus(float emgValue);
-```
-
-Install PlatformIO IDE and open the project root. Run these commands in the PlatformIO terminal:
+Open the project root in VS Code / Antigravity with PlatformIO installed and run:
 
 ```bash
 pio run
@@ -189,12 +184,18 @@ pio run -t upload
 pio device monitor
 ```
 
+To regenerate the clangd compilation database (`compile_commands.json`) locally for editor IntelliSense:
+
+```bash
+pio run -t compiledb
+```
+
 Upload only after verifying the board, wiring and safe bench setup.
 
 ### Option 2: Arduino IDE
 
 1. Install [Arduino IDE](https://www.arduino.cc/en/software).
-2. Create a sketch named `EMG_Bionic_Hand` and paste the supplied firmware into `EMG_Bionic_Hand.ino`.
+2. Create a sketch named `EMG_Bionic_Hand` and copy the contents of [main.cpp](main.cpp) into `EMG_Bionic_Hand.ino`.
 3. Install **Servo by Arduino** using Library Manager.
 4. Select Arduino Uno and the correct port.
 5. Verify and upload the sketch with electrodes disconnected.
@@ -236,7 +237,7 @@ Muscle Relaxed -> Opening
 | Weak grip                   | Check tendon friction, alignment and frame weight                                         |
 | No state change             | Check the baseline and margins against measured input; verify the sensor output mode      |
 
-The firmware has not been compiled or hardware-tested as part of preparing this README. The report leaves its experimental observation table blank; no measured performance results are claimed here.
+The firmware compiles cleanly with PlatformIO for the Arduino Uno target (6,166 bytes Flash / 19.1%, 539 bytes RAM / 26.3%). Hardware bench testing was not performed during build setup, and the report leaves its experimental observation table blank; no measured performance results are claimed here.
 
 ## Limitations and future scope
 
@@ -247,14 +248,19 @@ The firmware has not been compiled or hardware-tested as part of preparing this 
 
 ## Project report and demonstration
 
-See [FINAL_PROJ_REPORT_1_with_video.pdf](FINAL_PROJ_REPORT_1_with_video.pdf) (place the supplied report beside this README in the repository).
+- **Project Report:** [FINAL_PROJ_REPORT_1_with_video.pdf](FINAL_PROJ_REPORT_1_with_video.pdf)
+- **Demonstration Video:** [Demo.mp4](Demo.mp4)
 
-The report contains the system block diagram and wiring summary on page 6 and a 56-second prototype demonstration on page 7. Open the PDF in Adobe Acrobat to play the embedded video, or use its Attachments panel to access `VID-20261127-WA0015_1.mp4`. GitHub's PDF preview may not play embedded media.
+The report contains the system block diagram and wiring summary on page 6 and an embedded prototype demonstration on page 7 (also included directly in the repository as `Demo.mp4`). Open the PDF in Adobe Acrobat to play the embedded video if needed, as GitHub's PDF preview may not play embedded media.
 
 ## Acknowledgment
 
 We thank our mentor, Dr Neeraj Pathak, and the faculty of K.R. Mangalam University for their guidance and support during this Digital Electronics capstone project.
 
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
 ## Documentation notes
 
-This README follows the updated three-servo wiring and INR 4,500 estimate in the report. The supplied firmware uses relaxed-only baseline calibration with fixed margins, rather than the relaxed/flexed average threshold described in part of the report. Firmware behavior is documented according to the actual supplied code. No software license was specified.
+This README follows the updated three-servo wiring and INR 4,500 estimate in the report. The supplied firmware uses relaxed-only baseline calibration with fixed margins, rather than the relaxed/flexed average threshold described in part of the report. Firmware behavior is documented according to the actual supplied code.

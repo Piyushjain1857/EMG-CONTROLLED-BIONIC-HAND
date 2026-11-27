@@ -12,19 +12,13 @@
 Servo fingers[NUM_SERVOS];
 
 // Servo 1, Servo 2, Servo 3
-const byte servoPins[NUM_SERVOS] = {
-  3, 5, 6
-};
+const byte servoPins[NUM_SERVOS] = {3, 5, 6};
 
 // Open position of each servo
-int openAngles[NUM_SERVOS] = {
-  20, 20, 20
-};
+int openAngles[NUM_SERVOS] = {20, 20, 20};
 
 // Closed position of each servo
-int closeAngles[NUM_SERVOS] = {
-  100, 100, 100
-};
+int closeAngles[NUM_SERVOS] = {100, 100, 100};
 
 // Current servo positions
 int currentAngles[NUM_SERVOS];
@@ -51,7 +45,6 @@ unsigned long lastPrint = 0;
 bool handClosed = false;
 bool emgReady = false;
 
-
 // =====================================
 // FORWARD DECLARATIONS
 // =====================================
@@ -61,7 +54,6 @@ float readEMG();
 void detectMuscle(float emgValue);
 void updateServos();
 void printStatus(float emgValue);
-
 
 // =====================================
 // INITIALIZATION
@@ -93,7 +85,6 @@ void setup() {
 
   Serial.println("System Ready!");
 }
-
 
 // =====================================
 // AUTOMATIC EMG CALIBRATION
@@ -137,7 +128,6 @@ void calibrateEMG() {
   Serial.println(baselineEMG + RELEASE_MARGIN);
 }
 
-
 // =====================================
 // READ AND FILTER EMG SIGNAL
 // =====================================
@@ -147,13 +137,10 @@ float readEMG() {
   int rawValue = analogRead(EMG_PIN);
 
   // Exponential moving average filter
-  filteredEMG =
-    FILTER_ALPHA * rawValue +
-    (1.0 - FILTER_ALPHA) * filteredEMG;
+  filteredEMG = FILTER_ALPHA * rawValue + (1.0 - FILTER_ALPHA) * filteredEMG;
 
   return filteredEMG;
 }
-
 
 // =====================================
 // DETECT MUSCLE FLEX
@@ -161,15 +148,12 @@ float readEMG() {
 
 void detectMuscle(float emgValue) {
 
-  float flexThreshold =
-    baselineEMG + FLEX_MARGIN;
+  float flexThreshold = baselineEMG + FLEX_MARGIN;
 
-  float releaseThreshold =
-    baselineEMG + RELEASE_MARGIN;
+  float releaseThreshold = baselineEMG + RELEASE_MARGIN;
 
   // Muscle contraction
-  if (!handClosed &&
-      emgValue > flexThreshold) {
+  if (!handClosed && emgValue > flexThreshold) {
 
     handClosed = true;
 
@@ -177,8 +161,7 @@ void detectMuscle(float emgValue) {
   }
 
   // Muscle relaxation
-  else if (handClosed &&
-           emgValue < releaseThreshold) {
+  else if (handClosed && emgValue < releaseThreshold) {
 
     handClosed = false;
 
@@ -186,15 +169,13 @@ void detectMuscle(float emgValue) {
   }
 }
 
-
 // =====================================
 // SMOOTH SERVO MOVEMENT
 // =====================================
 
 void updateServos() {
 
-  if (millis() - lastServoUpdate <
-      SERVO_INTERVAL) {
+  if (millis() - lastServoUpdate < SERVO_INTERVAL) {
     return;
   }
 
@@ -224,15 +205,13 @@ void updateServos() {
   }
 }
 
-
 // =====================================
 // SERIAL MONITOR
 // =====================================
 
 void printStatus(float emgValue) {
 
-  if (millis() - lastPrint <
-      PRINT_INTERVAL) {
+  if (millis() - lastPrint < PRINT_INTERVAL) {
     return;
   }
 
@@ -252,7 +231,6 @@ void printStatus(float emgValue) {
     Serial.println("OPEN");
   }
 }
-
 
 // =====================================
 // MAIN LOOP
